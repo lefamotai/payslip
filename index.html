@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>EVERYTHING MART — Payslip Manager</title>
+
+<!-- Fonts & Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link href="https://i.ibb.co/chhK7Hf4/EVERYTHING-MART-Logo-c.png" rel="icon" type="image/png">
+
+<style>
+  /* ------------------------ Responsive Tables ------------------------ */
+.items-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 6px;
+  font-size: 14px;
+  table-layout: auto; /* allow flexible column width */
+  word-wrap: break-word;
+}
+
+th, td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: var(--header-bg);
+  font-weight: 600;
+}
+
+@media(max-width: 768px){
+  th, td {
+    font-size: 12px;
+    padding: 6px 4px;
+  }
+
+  table {
+    font-size: 12px;
+  }
+
+  .totals {
+    width: 100%;
+    float: none;
+  }
+}
+
+/* Optional: make headings sticky for large tables */
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--header-bg);
+  z-index: 1;
+}
+/* Make all tables scrollable on small screens */
+.items-table-wrapper {
+  width: 100%;
+  overflow-x: auto; /* horizontal scroll if needed */
+  margin-bottom: 12px;
+}
+
+/* Table styling */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 6px;
+  font-size: 14px;
+  table-layout: auto; /* flexible column width */
+  word-wrap: break-word;
+}
+
+th, td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: var(--header-bg);
+  font-weight: 600;
+}
+
+/* Responsive adjustments */
+@media(max-width: 768px){
+  th, td {
+    font-size: 12px;
+    padding: 6px 4px;
+  }
+
+  table {
+    font-size: 12px;
+  }
+
+  .totals {
+    width: 100%;
+    float: none;
+  }
+}
+
+/* Optional: sticky headers */
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--header-bg);
+  z-index: 1;
+}
+
+:root {
+  --accent:#0f4f51;
+  --muted:#666;
+  --card:#fff;
+  --bg:#f4f6fb;
+  --border:#e6eefc;
+  --header-bg:#f0f4ff;
+  --row-alt:#f9fbff;
+  --row-hover:#eef3ff;
+}
+
+* { box-sizing: border-box; }
+body { font-family:'Poppins',sans-serif; margin:0; background:var(--bg); color:#111; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+.container { max-width:1100px; margin:28px auto; padding:20px; }
+
+/* Form and preview layout */
+.form-card, .preview-card {
+  background:#fff;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 6px 24px rgba(12,20,30,0.06);
+  margin-bottom:24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;   /* single column */
+  gap: 20px;
+}
+.preview-card {
+  margin-top: 20px;
+}
+
+@media(max-width:1100px){ .grid { grid-template-columns:1fr; } }
+
+h2,h3{ margin:0 0 8px; }
+label { font-size:13px; color:var(--muted); margin-bottom:6px; display:block; }
+
+input, select, textarea {
+  width:100%; padding:10px 12px; border-radius:6px; border:1px solid var(--border);
+  font-size:14px; box-sizing:border-box; margin-bottom:12px;
+}
+input:focus, select:focus, textarea:focus { outline:none; border-color:var(--accent); background:#fbfeff; }
+
+.button {
+  background:var(--accent); color:#fff; border:0; padding:10px 14px; border-radius:8px; cursor:pointer; font-size:14px; transition:0.15s; display:inline-block;
+}
+.button.secondary { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+.button.ghost { background:transparent; color:var(--accent); border:1px dashed var(--border); }
+.button.small { padding:6px 10px; font-size:13px; }
+
+/* Items tables */
+.items-table-wrapper {
+  margin-bottom:12px; overflow:auto;
+}
+table { width:100%; border-collapse:collapse; margin-top:6px; font-size:14px; table-layout:fixed; word-wrap:break-word; }
+th, td { padding:10px 8px; border-bottom:1px solid var(--border); text-align:left; vertical-align:left; }
+th { background:var(--header-bg); font-weight:700; }
+td input { width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:6px; font-size:14px; box-sizing:border-box; }
+
+/* Small utilities */
+.row { display:flex; justify-content:space-between; padding:6px 0; }
+.small { font-size:13px; color:var(--muted); }
+
+/* Totals */
+.totals {
+  margin-top:12px; max-width:420px; float:right;
+  background:var(--header-bg); padding:14px 16px; border-radius:8px; font-size:14px;
+}
+.totals .row { display:flex; justify-content:space-between; padding:6px 0; }
+.totals .grand-total { font-weight:700; font-size:18px; border-top:1px solid #d0e0ff; padding-top:8px; margin-top:6px; }
+
+/* Preview styling */
+.preview-card { display:flex; flex-direction:column; min-height:420px; }
+.preview-content { padding:12px; flex:1; }
+.header-compact { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
+.company-details { font-size:13px; color:var(--muted); }
+
+/* Footer for PDF */
+#pdfFooter { border-top:1px solid #ccc; padding:10px 20px; font-size:12px; text-align:center; background:#fff; }
+
+/* Print */
+@media print {
+  .form-card, button, .button { display:none !important; }
+  .preview-card { box-shadow:none; margin:0; border-radius:0; background:#fff; width:100%; }
+}
+
+/* niceties */
+.icon { color:var(--accent); width:20px; display:inline-block; text-align:center; margin-right:6px; }
+.flex { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+.inline { display:inline-flex; gap:8px; align-items:center; }
+.badge { background:var(--row-alt); color:var(--muted); padding:4px 8px; border-radius:6px; font-size:13px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="grid">
+
+    <!-- LEFT: FORM -->
+    <div class="form-card">
+      <h3 style="color:var(--accent); display:flex; align-items:center; gap:12px;">
+        <img src="https://i.ibb.co/chhK7Hf4/EVERYTHING-MART-Logo-c.png" alt="logo" style="max-width:36px;border-radius:8px;">
+        Payslip Builder — Everything Mart Style
+      </h3>
+
+      <!-- Employee Info -->
+      <div style="margin-top:12px;">
+        <label>Employee Full Name</label>
+        <input id="empName" value="Lefa Motai">
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div>
+            <label>Employee ID / Staff No</label>
+            <input id="empId" value="EMP001">
+          </div>
+          <div>
+            <label>Position / Job Title</label>
+            <input id="empPosition" value="Sales Officer">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div>
+            <label>Department</label>
+            <input id="empDept" value="Sales">
+          </div>
+          <div>
+            <label>Pay Period (Month)</label>
+            <input id="payPeriod" value="November 2025">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div>
+            <label>Bank Name</label>
+            <input id="bankName" value="ABC Bank">
+          </div>
+          <div>
+            <label>Account Number</label>
+            <input id="bankAcc" value="123456789">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div>
+            <label>Payment Date</label>
+            <input type="date" id="paymentDate" value="">
+          </div>
+          <div>
+            <label>Currency</label>
+            <select id="currency">
+              <option selected>M</option>
+              <option>R</option>
+              <option>$</option>
+              <option>€</option>
+              <option>£</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+
+      <!-- Earnings -->
+      <h3 style="margin-bottom:8px; color:var(--accent)">Earnings</h3>
+      <div class="items-table-wrapper">
+        <table>
+          <thead>
+            <tr><th>Earnings</th><th style="width:90px">Hours</th><th style="width:130px">Rate</th><th style="width:140px">Amount</th><th style="width:60px"></th></tr>
+          </thead>
+          <tbody id="earningsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="form-actions">
+        <button id="addEarning" class="button small">+ Add Earning</button>
+        <button id="loadEarningsSample" class="button secondary small">Load Sample Earnings</button>
+      </div>
+
+      <!-- Deductions (2-column: Description | Amount) -->
+      <h3 style="margin-top:10px; margin-bottom:8px; color:var(--accent)">Deductions</h3>
+      <div class="items-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th style="width:140px">Amount</th>
+              <th style="width:60px"></th>
+            </tr>
+          </thead>
+          <tbody id="deductionsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="form-actions">
+        <button id="addDeduction" class="button small">+ Add Deduction</button>
+        <button id="loadDeductionsSample" class="button secondary small">Load Sample Deductions</button>
+      </div>
+
+      <!-- Other options -->
+      <label>Other Notes (Payslip Notes)</label>
+      <textarea id="payslipNotes" rows="3">Thank you for your service.</textarea>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <button id="generatePayslip" class="button">Generate / Update Preview</button>
+        <button id="downloadPdf" class="button secondary">Download PDF</button>
+        <button id="clearAll" class="button ghost">Clear</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: PREVIEW -->
+    <div class="preview-card" id="previewCard">
+      <div class="preview-content" id="previewContent">
+        <div class="header-compact">
+         <div>
+  <h2 style="color:var(--accent); margin:0;">EVERYTHING MART GENERAL SUPPLIES</h2>
+  <div class="company-details small">
+    <div style="margin-top:6px;">
+      <i class="fa-solid fa-location-dot icon"></i> <b>Address:</b> Carlton Centre, Maseru 100, Lesotho
+    </div>
+    <div style="margin-top:6px;">
+      <i class="fa-solid fa-phone icon"></i> <b>Tel:</b> [+266] 6827 7512 &nbsp;&nbsp;
+      <i class="fa-solid fa-envelope icon"></i> <b>Email:</b> info@everythingmart.ls
+    </div>
+  </div>
+</div>
+
+          <div style="text-align:right;">
+            <img src="https://i.ibb.co/chhK7Hf4/EVERYTHING-MART-Logo-c.png" alt="logo" style="max-width:120px;border-radius:8px;">
+          
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; gap:12px; margin-top:12px;">
+          <div style="flex:1;">
+            <strong>Employee:</strong>
+            <span id="pr_empName"></span><br>
+            <span class="small"><b>Staff No:</b> <span id="pr_empId"></span> &nbsp; <b>Dept:</b> <span id="pr_empDept"></span></span>
+          </div>
+          <div style="flex:1; text-align:right;">
+            <strong>Pay Period</strong><br>
+            <span id="pr_payPeriod"></span><br>
+            <span class="small"><b>Position:</b> <span id="pr_empPosition"></span></span>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <table>
+            <thead>
+              <tr><th>Earnings</th><th style="width:90px">Hours</th><th style="width:130px">Rate</th><th style="width:140px">Amount</th></tr>
+            </thead>
+            <tbody id="prEarnings"></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:12px;">
+          <table>
+            <thead>
+              <tr><th>Deductions</th><th style="width:140px">Amount</th></tr>
+            </thead>
+            <tbody id="prDeductions"></tbody>
+          </table>
+        </div>
+
+        <div class="totals" style="margin-top:12px;">
+          <div class="row"><div>Gross Earnings:</div><div id="pr_gross">M 0.00</div></div>
+          <div class="row"><div>Total Deductions:</div><div id="pr_totalDeductions">M 0.00</div></div>
+          <div class="row"><div>Taxable Income:</div><div id="pr_taxable">M 0.00</div></div>
+          <div class="row grand-total"><div>NET PAY:</div><div id="pr_net" style="font-size:18px;">M 0.00</div></div>
+        </div>
+
+        <div style="clear:both;"></div>
+
+        <div style="margin-top:18px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+          <div style="flex:1;">
+            <div><b>Bank:</b> <span id="pr_bankName"></span></div>
+            <div style="margin-top:6px;"><b>Account:</b> <span id="pr_bankAcc"></span></div>
+            <div style="margin-top:6px;"><b>Payment Date:</b> <span id="pr_paymentDate"></span></div>
+          </div>
+          <div style="flex:1; text-align:right;">
+            <div class="small" id="pr_notes"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="pdfFooter">
+        <div style="margin-bottom:6px;">
+          <span><i class="fa-solid fa-phone"></i> [+266] 6827 7512</span> &nbsp;|&nbsp;
+          <span><i class="fa-solid fa-envelope"></i> lefamotai@yahoo.com</span>
+        </div>
+        <div>• We appreciate your dedication. Thank you for your hard work! •</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+/* ------------------------ Helpers ------------------------ */
+const $ = id => document.getElementById(id);
+let earnings = [];
+let deductions = [];
+
+// Currency formatting
+function fmt(n){
+  const cur = $('currency').value || 'M';
+  const num = Number(n) || 0;
+  return cur + ' ' + num.toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+// Escape HTML
+function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ------------------------ PAYE Calculation (Lesotho Monthly) ------------------------ */
+function calculatePAYE(taxableIncome) {
+  let tax = 0;
+  const brackets = [
+    {limit: 3000, rate: 0.00},
+    {limit: 6000, rate: 0.05},
+    {limit: 10000, rate: 0.10},
+    {limit: 15000, rate: 0.15},
+    {limit: 20000, rate: 0.20},
+    {limit: 25000, rate: 0.25},
+    {limit: 30000, rate: 0.30},
+    {limit: Infinity, rate: 0.35}
+  ];
+
+  let remaining = taxableIncome;
+  let lowerLimit = 0;
+
+  for (const b of brackets) {
+    const taxable = Math.min(remaining, b.limit - lowerLimit);
+    if(taxable <= 0) break;
+    tax += taxable * b.rate;
+    remaining -= taxable;
+    lowerLimit = b.limit;
+  }
+
+  return tax;
+}
+
+/* ------------------------ Render Functions ------------------------ */
+function renderEarnings(){
+  const tbody = $('earningsBody');
+  tbody.innerHTML = '';
+  earnings.forEach((it, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input class="earn-desc" data-idx="${idx}" value="${escapeHtml(it.desc)}"></td>
+      <td><input class="earn-qty" data-idx="${idx}" value="${it.qty}"></td>
+      <td><input class="earn-rate" data-idx="${idx}" value="${it.rate}"></td>
+      <td class="align-left">${fmt(it.qty * it.rate)}</td>
+      <td><button class="button small delete-earning" data-idx="${idx}">X</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  if(earnings.length===0){
+    tbody.innerHTML = `<tr><td colspan="5" class="small">No earnings added. Click "Add Earning" to start.</td></tr>`;
+  }
+}
+
+function renderDeductions(){
+  const tbody = $('deductionsBody');
+  tbody.innerHTML = '';
+  deductions.forEach((it, idx) => {
+    if(it.desc.toUpperCase() !== 'PAYE'){ // skip PAYE, auto-calculated
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input class="ded-desc" data-idx="${idx}" value="${escapeHtml(it.desc)}"></td>
+        <td><input class="ded-amount" data-idx="${idx}" value="${it.value || 0}"></td>
+        <td><button class="button small delete-deduction" data-idx="${idx}">X</button></td>
+      `;
+      tbody.appendChild(tr);
+    }
+  });
+  if(deductions.filter(d => d.desc.toUpperCase() !== 'PAYE').length===0){
+    tbody.innerHTML = `<tr><td colspan="3" class="small">No deductions added. Click "Add Deduction" to start.</td></tr>`;
+  }
+}
+
+/* ------------------------ Update Totals & Preview ------------------------ */
+function updateTotalsAndPreview(){
+  let gross = earnings.reduce((sum,it)=>sum + (Number(it.qty)||0)*(Number(it.rate)||0),0);
+
+  // Calculate PAYE automatically
+  let paye = calculatePAYE(gross);
+
+  // Include other manual deductions (exclude PAYE)
+  let manualDeductions = deductions
+    .filter(d => d.desc.toUpperCase() !== 'PAYE')
+    .reduce((sum,it) => sum + (Number(it.value)||0), 0);
+
+  let totalDeductions = paye + manualDeductions;
+  let net = gross - totalDeductions;
+
+  // Update preview fields
+  $('pr_empName').textContent = $('empName').value;
+  $('pr_empId').textContent = $('empId').value;
+  $('pr_empPosition').textContent = $('empPosition').value;
+  $('pr_empDept').textContent = $('empDept').value;
+  $('pr_payPeriod').textContent = $('payPeriod').value;
+  $('pr_bankName').textContent = $('bankName').value;
+  $('pr_bankAcc').textContent = $('bankAcc').value;
+  $('pr_paymentDate').textContent = $('paymentDate').value;
+  $('pr_notes').textContent = $('payslipNotes').value;
+
+  $('pr_gross').textContent = fmt(gross);
+  $('pr_taxable').textContent = fmt(gross);
+  $('pr_totalDeductions').textContent = fmt(totalDeductions);
+  $('pr_net').textContent = fmt(net);
+
+  // Render earnings table
+  const prE = $('prEarnings'); prE.innerHTML = '';
+  earnings.forEach(it => {
+    const row = document.createElement('tr');
+    row.innerHTML = `<td>${escapeHtml(it.desc)}</td><td>${it.qty}</td><td>${fmt(it.rate)}</td><td>${fmt(it.qty*it.rate)}</td>`;
+    prE.appendChild(row);
+  });
+
+  // Render deductions table
+  const prD = $('prDeductions'); prD.innerHTML = '';
+  deductions.forEach(it => {
+    if(it.desc.toUpperCase() !== 'PAYE'){
+      const row = document.createElement('tr');
+      row.innerHTML = `<td>${escapeHtml(it.desc)}</td><td>${fmt(it.value)}</td>`;
+      prD.appendChild(row);
+    }
+  });
+  // Add PAYE row
+  const payeRow = document.createElement('tr');
+  payeRow.innerHTML = `<td>PAYE</td><td>${fmt(paye)}</td>`;
+  prD.appendChild(payeRow);
+}
+
+/* ------------------------ Event Listeners ------------------------ */
+document.addEventListener('click', e=>{
+  if(e.target.matches('#addEarning')){
+    earnings.push({desc:'Allowance', qty:1, rate:0});
+    renderEarnings(); updateTotalsAndPreview();
+  }
+  if(e.target.matches('#addDeduction')){
+    deductions.push({desc:'Other Deduction', value:0});
+    renderDeductions(); updateTotalsAndPreview();
+  }
+
+  if(e.target.matches('.delete-earning')){
+    earnings.splice(+e.target.dataset.idx,1);
+    renderEarnings(); updateTotalsAndPreview();
+  }
+  if(e.target.matches('.delete-deduction')){
+    deductions.splice(+e.target.dataset.idx,1);
+    renderDeductions(); updateTotalsAndPreview();
+  }
+});
+
+document.addEventListener('input', e=>{
+  const idx = +e.target.dataset.idx;
+  if(e.target.classList.contains('earn-desc')) earnings[idx].desc = e.target.value;
+  if(e.target.classList.contains('earn-qty')) earnings[idx].qty = Number(e.target.value)||0;
+  if(e.target.classList.contains('earn-rate')) earnings[idx].rate = Number(e.target.value)||0;
+  if(e.target.classList.contains('ded-desc')) deductions[idx].desc = e.target.value;
+  if(e.target.classList.contains('ded-amount')) deductions[idx].value = Number(e.target.value)||0;
+  updateTotalsAndPreview();
+});
+
+// Sample data
+$('loadEarningsSample').addEventListener('click', ()=>{
+  earnings = [
+    {desc:'Basic Salary', qty:50, rate:90},
+    {desc:'Transport Allowance', qty:1, rate:1200}
+  ];
+  renderEarnings(); updateTotalsAndPreview();
+});
+$('loadDeductionsSample').addEventListener('click', ()=>{
+  deductions = [
+    {desc:'NHI', value:300}
+  ];
+  renderDeductions(); updateTotalsAndPreview();
+});
+
+$('generatePayslip').addEventListener('click', updateTotalsAndPreview);
+
+$('downloadPdf').addEventListener('click', ()=>{
+  const { jsPDF } = window.jspdf;
+  html2canvas($('previewCard')).then(canvas=>{
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF('p','mm','a4');
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const imgProps = pdf.getImageProperties(imgData);
+    const pdfHeight = (imgProps.height * pageWidth) / imgProps.width;
+    pdf.addImage(imgData,'PNG',0,0,pageWidth,pdfHeight);
+    pdf.save('Payslip.pdf');
+  });
+});
+
+$('clearAll').addEventListener('click', ()=>{
+  earnings=[]; deductions=[];
+  $('empName').value=''; $('empId').value=''; $('empPosition').value=''; $('empDept').value='';
+  $('payPeriod').value=''; $('bankName').value=''; $('bankAcc').value=''; $('paymentDate').value=''; $('payslipNotes').value='';
+  renderEarnings(); renderDeductions(); updateTotalsAndPreview();
+});
+
+/* ------------------------ Init ------------------------ */
+renderEarnings(); renderDeductions(); updateTotalsAndPreview();
+</script>
+
+
+</body>
+</html>
